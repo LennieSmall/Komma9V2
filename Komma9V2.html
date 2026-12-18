@@ -1,0 +1,1182 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Die verrückte Grammatik- und Komma-Challenge 🧠🍌</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --card-2: #273449;
+      --text: #f8fafc;
+      --muted: #cbd5e1;
+      --accent: #facc15;
+      --accent-2: #38bdf8;
+      --ok: #22c55e;
+      --err: #ef4444;
+      --warn: #f59e0b;
+      --border: #334155;
+      --radius: 14px;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: linear-gradient(160deg, #0b1120 0%, #172554 100%);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 16px;
+    }
+    .container {
+      max-width: 920px;
+      margin: 0 auto;
+    }
+    .topbar {
+      background: rgba(30, 41, 59, 0.92);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px 18px;
+      margin-bottom: 16px;
+      display: none;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .topbar.active { display: flex; }
+    .stat-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      font-size: 0.95rem;
+    }
+    .badge {
+      background: #0f172a;
+      border: 1px solid var(--border);
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-weight: 600;
+    }
+    .progress-wrap {
+      flex: 1 1 200px;
+      min-width: 180px;
+    }
+    .progress-label {
+      font-size: 0.82rem;
+      color: var(--muted);
+      margin-bottom: 4px;
+      display: flex;
+      justify-content: space-between;
+    }
+    .progress-bar {
+      height: 10px;
+      background: #0f172a;
+      border-radius: 999px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+    }
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--accent), #4ade80);
+      transition: width 0.35s ease;
+    }
+    .card {
+      background: rgba(30, 41, 59, 0.96);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 24px;
+      box-shadow: 0 20px 45px rgba(0, 0, 0, 0.35);
+    }
+    h1 {
+      margin: 0 0 10px;
+      font-size: clamp(1.5rem, 3vw, 2.1rem);
+      color: var(--accent);
+    }
+    h2 {
+      margin: 0 0 12px;
+      font-size: 1.25rem;
+      color: var(--accent-2);
+    }
+    p { line-height: 1.55; margin: 0 0 12px; color: var(--muted); }
+    .level-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 12px;
+      margin: 18px 0;
+    }
+    button {
+      font-family: inherit;
+      cursor: pointer;
+      border: 1px solid var(--border);
+      background: var(--card-2);
+      color: var(--text);
+      border-radius: 12px;
+      padding: 12px 16px;
+      font-size: 1rem;
+      transition: transform 0.12s ease, background 0.15s ease, border-color 0.15s ease;
+      text-align: left;
+    }
+    button:hover:not(:disabled) {
+      transform: translateY(-1px);
+      background: #334155;
+      border-color: var(--accent-2);
+    }
+    button:disabled { opacity: 0.6; cursor: not-allowed; }
+    .level-btn strong { display: block; color: var(--text); margin-bottom: 3px; }
+    .level-btn span { font-size: 0.88rem; color: var(--muted); }
+    .btn-primary {
+      background: #0284c7;
+      border-color: #38bdf8;
+      color: #fff;
+      font-weight: 700;
+      text-align: center;
+    }
+    .btn-primary:hover:not(:disabled) { background: #0369a1; }
+    .btn-accent {
+      background: #ca8a04;
+      border-color: #facc15;
+      color: #fff;
+      font-weight: 700;
+      text-align: center;
+    }
+    .btn-accent:hover:not(:disabled) { background: #a16207; }
+    .btn-ok {
+      background: #15803d;
+      border-color: #22c55e;
+      color: #fff;
+      font-weight: 700;
+      text-align: center;
+    }
+    .btn-small {
+      padding: 8px 12px;
+      font-size: 0.88rem;
+      text-align: center;
+    }
+    .sentence-box {
+      background: #0f172a;
+      border: 2px solid var(--border);
+      border-radius: 12px;
+      padding: 18px 20px;
+      font-size: 1.25rem;
+      line-height: 1.65;
+      margin: 14px 0 18px;
+      color: #fff;
+    }
+    .word-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin: 14px 0 18px;
+    }
+    .word-btn {
+      padding: 9px 13px;
+      font-size: 1rem;
+      border-radius: 10px;
+      text-align: center;
+      position: relative;
+    }
+    .word-btn.comma-selected {
+      background: #0c4a6e;
+      border-color: var(--accent);
+      color: var(--accent);
+      font-weight: 700;
+    }
+    .word-btn .pos-tag {
+      font-size: 0.7rem;
+      color: var(--muted);
+      margin-left: 3px;
+      vertical-align: super;
+    }
+    .comma-mark {
+      color: var(--accent);
+      font-weight: 900;
+    }
+    .action-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 12px;
+    }
+    .feedback {
+      border-radius: 12px;
+      padding: 14px 16px;
+      margin: 14px 0;
+      border: 1px solid var(--border);
+      line-height: 1.5;
+    }
+    .feedback.ok { background: rgba(34, 197, 94, 0.14); border-color: var(--ok); color: #dcfce7; }
+    .feedback.err { background: rgba(239, 68, 68, 0.14); border-color: var(--err); color: #fee2e2; }
+    .feedback.info { background: rgba(56, 189, 248, 0.14); border-color: var(--accent-2); color: #e0f2fe; }
+    .feedback.warn { background: rgba(245, 158, 11, 0.16); border-color: var(--warn); color: #fef3c7; }
+    .note {
+      font-size: 0.92rem;
+      background: rgba(15, 23, 42, 0.65);
+      border-left: 4px solid var(--accent);
+      padding: 10px 14px;
+      border-radius: 8px;
+      margin: 12px 0;
+      color: var(--muted);
+    }
+    .clause-list {
+      margin: 12px 0;
+      padding-left: 20px;
+      color: var(--text);
+    }
+    .clause-list li { margin-bottom: 6px; line-height: 1.5; }
+    .hidden { display: none !important; }
+    .confetti {
+      position: fixed;
+      width: 10px;
+      height: 10px;
+      top: -12px;
+      border-radius: 2px;
+      pointer-events: none;
+      animation: fall 2.4s linear forwards;
+      z-index: 9999;
+    }
+    @keyframes fall {
+      to { transform: translateY(105vh) rotate(720deg); opacity: 0; }
+    }
+  </style>
+</head>
+<body>
+<div class="container">
+  <div id="topbar" class="topbar">
+    <div class="stat-group">
+      <span class="badge" id="statLevel">Stufe 1</span>
+      <span class="badge" id="statScore">Punkte: 0</span>
+      <span class="badge" id="statRound">Runde: 1</span>
+    </div>
+    <div class="progress-wrap">
+      <div class="progress-label">
+        <span id="progressText">Serie: 0 / 2</span>
+        <span id="nextText">Nächstes Level</span>
+      </div>
+      <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
+    </div>
+    <button class="btn-small" onclick="showStartScreen()">Stufe wechseln</button>
+  </div>
+
+  <div id="app" class="card"></div>
+</div>
+
+<script>
+const NAMES = [
+  "Amina", "Louis", "Alice", "Niccolò", "Simon",
+  "Emma", "Noam", "Yve", "Haoke", "Hani",
+  "Schiba", "Raicky", "Zekai", "Leopold", "Ziqin",
+  "José", "Elis Su", "Sara", "Mulan", "Florian"
+];
+
+const OBJECTS = [
+  { acc: "einen Pinguin", nom: "ein Pinguin", dat: "einem Pinguin" },
+  { acc: "einen Kühlschrank", nom: "ein Kühlschrank", dat: "einem Kühlschrank" },
+  { acc: "einen Brokkoli", nom: "ein Brokkoli", dat: "einem Brokkoli" },
+  { acc: "einen Kaktus", nom: "ein Kaktus", dat: "einem Kaktus" },
+  { acc: "einen Drachen", nom: "ein Drache", dat: "einem Drachen" },
+  { acc: "eine Banane", nom: "eine Banane", dat: "einer Banane" },
+  { acc: "eine Socke", nom: "eine Socke", dat: "einer Socke" },
+  { acc: "eine Pizza", nom: "eine Pizza", dat: "einer Pizza" },
+  { acc: "eine Gurke", nom: "eine Gurke", dat: "einer Gurke" },
+  { acc: "eine Kartoffel", nom: "eine Kartoffel", dat: "einer Kartoffel" }
+];
+
+const PRAISE = [
+  "Bananenstark! 🍌",
+  "Grammatik-Guru!",
+  "Der Komma-König hat zugeschlagen! 👑",
+  "Volltreffer! 🎯",
+  "Sogar der Brokkoli ist beeindruckt!",
+  "Sauber gelöst! 🚀"
+];
+
+const LEVEL_INFO = {
+  1: { emoji: "🐣", name: "Grammatik-Lehrling", desc: "Zwei Teilsätze ohne Prädikatsklammer", req: 2 },
+  2: { emoji: "🧗", name: "Prädikatsklammer-Kletterer", desc: "Zwei Teilsätze mit Prädikatsklammer", req: 2 },
+  3: { emoji: "🤹", name: "Satzbau-Akrobat", desc: "Drei Teilsätze und finite Verben", req: 3 },
+  4: { emoji: "🔎", name: "Komma-Detektiv", desc: "Kommasetzung bei zwei Teilsätzen", req: 3 },
+  5: { emoji: "👑", name: "Komma-König", desc: "Kommasetzung bei drei oder vier Teilsätzen", req: 3 },
+  6: { emoji: "⚔️", name: "Relativsatz-Ritter", desc: "Relativsätze, Kommas und finite Verben", req: 3 },
+  7: { emoji: "🪄", name: "Infinitiv-Zauberer", desc: "Infinitivgruppen, Kommas und finite Verben", req: 3 },
+  8: { emoji: "🐉", name: "Grammatik-Endgegner", desc: "Komplexe und verschachtelte Satzkonstruktionen", req: 3 },
+  9: { emoji: "🌋", name: "Grammatik-Legende", desc: "Besonders lange, mehrfach verschachtelte Sätze", req: Infinity }
+};
+
+function shuffle(arr) {
+  const copy = [...arr];
+  for (let i = copy.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [copy[i], copy[j]] = [copy[j], copy[i]];
+  }
+  return copy;
+}
+
+let nameBag = [];
+function pickNames(count) {
+  const res = [];
+  while (res.length < count) {
+    if (nameBag.length === 0) nameBag = shuffle(NAMES);
+    const candidate = nameBag.pop();
+    if (!res.includes(candidate)) res.push(candidate);
+  }
+  return res;
+}
+
+function pick(arr) {
+  return arr[Math.floor(Math.random() * arr.length)];
+}
+
+// Shuffle-Bag pro Stufe, damit sich Satzstrukturen innerhalb einer Stufe nicht wiederholen
+const templateBags = {};
+function nextTemplateIndex(level, total) {
+  const key = "L" + level;
+  if (!templateBags[key] || templateBags[key].length === 0) {
+    const indices = Array.from({ length: total }, (_, i) => i);
+    templateBags[key] = shuffle(indices);
+  }
+  return templateBags[key].pop();
+}
+
+function buildSentence(level) {
+  const [n1, n2, n3, n4] = pickNames(4);
+  const o1 = pick(OBJECTS);
+  const o2 = pick(OBJECTS);
+
+  if (level === 1) {
+    const templates = [
+      () => ({
+        structure: "Satzreihe",
+        words: `${n1} kitzelt ${o1.acc} und ${n2} füttert ${o2.acc}`.split(" "),
+        reqCommas: [],
+        optCommas: [3],
+        clauses: [
+          { type: "Hauptsatz", text: `${n1} kitzelt ${o1.acc}`, finite: "kitzelt", note: "Verb an Position 2." },
+          { type: "Hauptsatz", text: `${n2} füttert ${o2.acc}`, finite: "füttert", note: "Nach ‚und‘ steht das Verb ebenfalls an Position 2." }
+        ],
+        rule: "Zwei gleichrangige Hauptsätze mit ‚und‘ bilden eine Satzreihe."
+      }),
+      () => ({
+        structure: "Satzgefüge",
+        words: `${n1} lacht weil ${n2} ${o1.acc} trägt`.split(" "),
+        reqCommas: [1],
+        optCommas: [],
+        clauses: [
+          { type: "Hauptsatz", text: `${n1} lacht`, finite: "lacht", note: "Verb an Position 2." },
+          { type: "Nebensatz", text: `weil ${n2} ${o1.acc} trägt`, finite: "trägt", note: "Im ‚weil‘-Nebensatz steht das finite Verb am Ende." }
+        ],
+        rule: "Vor ‚weil‘ muss ein Komma stehen."
+      }),
+      () => ({
+        structure: "Satzreihe",
+        words: `${n1} umarmt ${o1.acc} aber ${n2} küsst ${o2.acc}`.split(" "),
+        reqCommas: [3],
+        optCommas: [],
+        clauses: [
+          { type: "Hauptsatz", text: `${n1} umarmt ${o1.acc}`, finite: "umarmt", note: "Verb an Position 2." },
+          { type: "Hauptsatz", text: `${n2} küsst ${o2.acc}`, finite: "küsst", note: "Nach ‚aber‘ bleibt die Hauptsatz-Stellung erhalten." }
+        ],
+        rule: "Vor dem entgegenstellenden ‚aber‘ steht ein Komma."
+      }),
+      () => ({
+        structure: "Satzgefüge",
+        words: `Obwohl ${n1} ${o1.acc} sucht jubelt ${n2} laut`.split(" "),
+        reqCommas: [4],
+        optCommas: [],
+        clauses: [
+          { type: "Nebensatz", text: `Obwohl ${n1} ${o1.acc} sucht`, finite: "sucht", note: "Im vorangestellten Nebensatz steht das Verb am Ende." },
+          { type: "Hauptsatz", text: `jubelt ${n2} laut`, finite: "jubelt", note: "Der Nebensatz besetzt Position 1, daher steht ‚jubelt‘ direkt an Position 2." }
+        ],
+        rule: "Der vorangestellte Nebensatz wird durch ein Komma vom Hauptsatz getrennt."
+      })
+    ];
+    return templates[nextTemplateIndex(1, templates.length)]();
+  }
+
+  if (level === 2) {
+    const templates = [
+      () => ({
+        structure: "Satzreihe",
+        words: `${n1} möchte mit ${o1.dat} tanzen aber ${n2} muss ${o2.acc} bewachen`.split(" "),
+        reqCommas: [4],
+        optCommas: [],
+        clauses: [
+          { type: "Hauptsatz", text: `${n1} möchte mit ${o1.dat} tanzen`, finite: "möchte", note: "Prädikatsklammer: ‚möchte‘ … ‚tanzen‘." },
+          { type: "Hauptsatz", text: `${n2} muss ${o2.acc} bewachen`, finite: "muss", note: "Prädikatsklammer: ‚muss‘ … ‚bewachen‘." }
+        ],
+        rule: "Zwei Hauptsätze mit Prädikatsklammer und ‚aber‘."
+      }),
+      () => ({
+        structure: "Satzgefüge",
+        words: `${n1} hat ${o1.acc} gefaltet weil ${n2} darauf schlafen möchte`.split(" "),
+        reqCommas: [4],
+        optCommas: [],
+        clauses: [
+          { type: "Hauptsatz", text: `${n1} hat ${o1.acc} gefaltet`, finite: "hat", note: "Perfekt-Klammer: ‚hat‘ … ‚gefaltet‘." },
+          { type: "Nebensatz", text: `weil ${n2} darauf schlafen möchte`, finite: "möchte", note: "Am Nebensatzende steht das gebeugte Verb ‚möchte‘ ganz hinten." }
+        ],
+        rule: "Hauptsatz + ‚weil‘-Nebensatz mit mehrteiligen Prädikaten."
+      }),
+      () => ({
+        structure: "Satzgefüge",
+        words: `Obwohl ${n1} ${o1.acc} füttern möchte hat ${n2} das Futter versteckt`.split(" "),
+        reqCommas: [5],
+        optCommas: [],
+        clauses: [
+          { type: "Nebensatz", text: `Obwohl ${n1} ${o1.acc} füttern möchte`, finite: "möchte", note: "Verbgruppe am Ende des Nebensatzes." },
+          { type: "Hauptsatz", text: `hat ${n2} das Futter versteckt`, finite: "hat", note: "Perfekt-Klammer: ‚hat‘ … ‚versteckt‘." }
+        ],
+        rule: "Vorangestellter Nebensatz + Hauptsatz mit Prädikatsklammer."
+      }),
+      () => ({
+        structure: "Satzreihe",
+        words: `${n1} ruft laut an und ${n2} wird ${o1.acc} mitbringen`.split(" "),
+        reqCommas: [],
+        optCommas: [3],
+        clauses: [
+          { type: "Hauptsatz", text: `${n1} ruft laut an`, finite: "ruft", note: "Trennbares Verb: ‚ruft‘ … ‚an‘." },
+          { type: "Hauptsatz", text: `${n2} wird ${o1.acc} mitbringen`, finite: "wird", note: "Futur-Klammer: ‚wird‘ … ‚mitbringen‘." }
+        ],
+        rule: "Zwei Hauptsätze mit ‚und‘ ohne Pflichtkomma."
+      })
+    ];
+    return templates[nextTemplateIndex(2, templates.length)]();
+  }
+
+  if (level === 3) {
+    const templates = [
+      () => ({
+        structure: "Satzreihe",
+        words: `${n1} möchte ${o1.acc} füttern ${n2} muss die Feuerwehr rufen und ${n3} hat einen Eimer versteckt`.split(" "),
+        reqCommas: [4],
+        optCommas: [9],
+        clauses: [
+          { type: "Hauptsatz", text: `${n1} möchte ${o1.acc} füttern`, finite: "möchte", note: "Prädikatsklammer: ‚möchte‘ … ‚füttern‘." },
+          { type: "Hauptsatz", text: `${n2} muss die Feuerwehr rufen`, finite: "muss", note: "Prädikatsklammer: ‚muss‘ … ‚rufen‘." },
+          { type: "Hauptsatz", text: `${n3} hat einen Eimer versteckt`, finite: "hat", note: "Prädikatsklammer: ‚hat‘ … ‚versteckt‘." }
+        ],
+        rule: "Drei gleichrangige Hauptsätze (Satzreihe)."
+      }),
+      () => ({
+        structure: "Satzgefüge",
+        words: `${n1} hat ${o1.acc} gekauft weil ${n2} einen Obstsalat machen möchte obwohl ${n3} eigentlich Nudeln kochen wollte`.split(" "),
+        reqCommas: [4, 10],
+        optCommas: [],
+        clauses: [
+          { type: "Hauptsatz", text: `${n1} hat ${o1.acc} gekauft`, finite: "hat", note: "Perfekt-Klammer." },
+          { type: "Nebensatz", text: `weil ${n2} einen Obstsalat machen möchte`, finite: "möchte", note: "Verbgruppe am Ende." },
+          { type: "Nebensatz", text: `obwohl ${n3} eigentlich Nudeln kochen wollte`, finite: "wollte", note: "Untergeordneter ‚obwohl‘-Nebensatz." }
+        ],
+        rule: "Hauptsatz + ‚weil‘-Nebensatz + ‚obwohl‘-Nebensatz."
+      }),
+      () => ({
+        structure: "Satzgefüge",
+        words: `Obwohl ${n1} ${o1.acc} heiraten möchte hat ${n2} die Hochzeit abgesagt weil ${n3} die Torte vergessen hat`.split(" "),
+        reqCommas: [5, 10],
+        optCommas: [],
+        clauses: [
+          { type: "Nebensatz", text: `Obwohl ${n1} ${o1.acc} heiraten möchte`, finite: "möchte", note: "Vorangestellter Nebensatz." },
+          { type: "Hauptsatz", text: `hat ${n2} die Hochzeit abgesagt`, finite: "hat", note: "Hauptsatz mit Perfekt-Klammer." },
+          { type: "Nebensatz", text: `weil ${n3} die Torte vergessen hat`, finite: "hat", note: "Angehängter ‚weil‘-Nebensatz." }
+        ],
+        rule: "Nebensatz + Hauptsatz + Nebensatz."
+      }),
+      () => ({
+        structure: "Satzgefüge",
+        words: `Dass ${n1} ${o1.acc} mitgebracht hat findet ${n2} toll weil ${n3} jetzt lachen kann`.split(" "),
+        reqCommas: [5, 8],
+        optCommas: [],
+        clauses: [
+          { type: "Nebensatz", text: `Dass ${n1} ${o1.acc} mitgebracht hat`, finite: "hat", note: "Subjektsatz am Anfang." },
+          { type: "Hauptsatz", text: `findet ${n2} toll`, finite: "findet", note: "Kurzer Hauptsatz in der Mitte." },
+          { type: "Nebensatz", text: `weil ${n3} jetzt lachen kann`, finite: "kann", note: "Begründender ‚weil‘-Satz." }
+        ],
+        rule: "Nebensatz + Hauptsatz + Nebensatz."
+      })
+    ];
+    return templates[nextTemplateIndex(3, templates.length)]();
+  }
+
+  if (level === 4) {
+    const templates = [
+      () => ({
+        structure: "Satzreihe",
+        words: `${n1} möchte ${o1.acc} umarmen aber ${n2} hat Handschuhe gekauft`.split(" "),
+        reqCommas: [4],
+        optCommas: [],
+        rule: "Vor ‚aber‘ steht zwischen Hauptsätzen zwingend ein Komma."
+      }),
+      () => ({
+        structure: "Satzgefüge",
+        words: `${n1} hat ${o1.acc} eingeladen weil ${n2} eine Fischsuppe kochen möchte`.split(" "),
+        reqCommas: [4],
+        optCommas: [],
+        rule: "Vor ‚weil‘ muss ein Komma stehen."
+      }),
+      () => ({
+        structure: "Satzreihe",
+        words: `${n1} möchte ${o1.acc} kaufen und ${n2} hat das Geld gespart`.split(" "),
+        reqCommas: [],
+        optCommas: [4],
+        rule: "Bei ‚und‘ zwischen zwei Hauptsätzen ist kein Komma notwendig (ein Komma wäre aber zulässig)."
+      }),
+      () => ({
+        structure: "Satzreihe",
+        words: `${n1} will ${o1.acc} füttern oder ${n2} möchte eine Pizza bestellen`.split(" "),
+        reqCommas: [],
+        optCommas: [4],
+        rule: "Bei ‚oder‘ zwischen zwei Hauptsätzen ist kein Komma notwendig (ein Komma wäre aber zulässig)."
+      }),
+      () => ({
+        structure: "Satzgefüge",
+        words: `Obwohl ${n1} ${o1.acc} polieren wollte hat ${n2} das Tuch versteckt`.split(" "),
+        reqCommas: [5],
+        optCommas: [],
+        rule: "Nach dem vorangestellten Nebensatz steht zwingend ein Komma."
+      })
+    ];
+    return templates[nextTemplateIndex(4, templates.length)]();
+  }
+
+  if (level === 5) {
+    const templates = [
+      () => ({
+        structure: "Satzgefüge",
+        words: `${n1} möchte eine Pizza backen weil ${n2} Hunger bekommen hat obwohl ${n3} gerade einen Kuchen gegessen hat`.split(" "),
+        reqCommas: [4, 9],
+        optCommas: [],
+        rule: "Kommas stehen vor ‚weil‘ und vor ‚obwohl‘."
+      }),
+      () => ({
+        structure: "Satzreihe",
+        words: `${n1} hat ${o1.acc} gekauft ${n2} möchte ihn baden aber ${n3} muss zuerst die Badewanne reparieren`.split(" "),
+        reqCommas: [4, 8],
+        optCommas: [],
+        rule: "Komma zwischen den ersten beiden Hauptsätzen sowie vor ‚aber‘."
+      }),
+      () => ({
+        structure: "Satzreihe",
+        words: `${n1} will ${o1.acc} besuchen und ${n2} möchte eine Pizza bestellen aber ${n3} hat sein Geld verloren`.split(" "),
+        reqCommas: [10],
+        optCommas: [4],
+        rule: "Vor ‚aber‘ ist das Komma Pflicht; vor ‚und‘ ist es optional."
+      }),
+      () => ({
+        structure: "Satzgefüge",
+        words: `Obwohl ${n1} ${o1.acc} füttern möchte hat ${n2} das Futter versteckt weil ${n3} behauptet dass der Drache satt ist`.split(" "),
+        reqCommas: [5, 10, 13],
+        optCommas: [],
+        rule: "Nach dem ‚Obwohl‘-Satz sowie vor ‚weil‘ und vor ‚dass‘ stehen Pflichtkommas."
+      })
+    ];
+    return templates[nextTemplateIndex(5, templates.length)]();
+  }
+
+  if (level === 6) {
+    const templates = [
+      () => ({
+        structure: "Satzgefüge",
+        words: `${n1} möchte den Pinguin besuchen der gestern eine Pizza bestellt hat`.split(" "),
+        reqCommas: [4],
+        optCommas: [],
+        clauses: [
+          { type: "Hauptsatz", text: `${n1} möchte den Pinguin besuchen`, finite: "möchte", note: "Bezugswort: ‚den Pinguin‘." },
+          { type: "Relativsatz", text: `der gestern eine Pizza bestellt hat`, finite: "hat", note: "Relativsatz am Satzende." }
+        ],
+        rule: "Ein Relativsatz am Satzende wird durch ein Komma abgetrennt."
+      }),
+      () => ({
+        structure: "Satzgefüge",
+        words: `Den Brokkoli den ${n1} gestern geheiratet hat möchte ${n2} zum Abendessen einladen`.split(" "),
+        reqCommas: [1, 6],
+        optCommas: [],
+        clauses: [
+          { type: "Relativsatz", text: `den ${n1} gestern geheiratet hat`, finite: "hat", note: "Eingeschobener Relativsatz mit zwei Kommas." },
+          { type: "Hauptsatz", text: `Den Brokkoli möchte ${n2} zum Abendessen einladen`, finite: "möchte", note: "Unterbrochener Hauptsatz." }
+        ],
+        rule: "Eingeschobene Relativsätze brauchen ein öffnendes und ein schließendes Komma."
+      }),
+      () => ({
+        structure: "Satzgefüge",
+        words: `${n1} hat den Elefanten der einen Kartoffelhut getragen hat zum Geburtstag eingeladen`.split(" "),
+        reqCommas: [3, 8],
+        optCommas: [],
+        clauses: [
+          { type: "Relativsatz", text: `der einen Kartoffelhut getragen hat`, finite: "hat", note: "Eingeschobener Relativsatz." },
+          { type: "Hauptsatz", text: `${n1} hat den Elefanten zum Geburtstag eingeladen`, finite: "hat", note: "Perfekt-Klammer im unterbrochenen Hauptsatz." }
+        ],
+        rule: "Der eingeschobene Relativsatz ‚der einen Kartoffelhut getragen hat‘ wird links und rechts abgetrennt."
+      }),
+      () => ({
+        structure: "Satzgefüge",
+        words: `${n1} möchte den Drachen dessen Schwanz Feuer gefangen hat mit einem Gartenschlauch retten`.split(" "),
+        reqCommas: [3, 8],
+        optCommas: [],
+        clauses: [
+          { type: "Relativsatz", text: `dessen Schwanz Feuer gefangen hat`, finite: "hat", note: "Relativsatz mit ‚dessen‘ (Genitiv)." },
+          { type: "Hauptsatz", text: `${n1} möchte den Drachen mit einem Gartenschlauch retten`, finite: "möchte", note: "Unterbrochener Hauptsatz." }
+        ],
+        rule: "Kommas vor ‚dessen‘ und nach ‚hat‘ schließen den Relativsatz ein."
+      })
+    ];
+    return templates[nextTemplateIndex(6, templates.length)]();
+  }
+
+  if (level === 7) {
+    const templates = [
+      () => ({
+        structure: "Satzgefüge",
+        words: `${n1} hat ${o1.acc} gekauft um mit ihm Tango zu tanzen`.split(" "),
+        reqCommas: [4],
+        optCommas: [],
+        clauses: [
+          { type: "Hauptsatz", text: `${n1} hat ${o1.acc} gekauft`, finite: "hat", note: "Finites Verb ‚hat‘." },
+          { type: "Infinitivgruppe", text: `um mit ihm Tango zu tanzen`, finite: "NONE", note: "Infinitivgruppen mit ‚um … zu‘ haben kein finites Verb." }
+        ],
+        rule: "Vor ‚um … zu‘ steht ein obligatorisches Komma."
+      }),
+      () => ({
+        structure: "Satzgefüge",
+        words: `Statt seine Hausaufgaben zu machen hat ${n1} ${o1.acc} bemalt`.split(" "),
+        reqCommas: [4],
+        optCommas: [],
+        clauses: [
+          { type: "Infinitivgruppe", text: `Statt seine Hausaufgaben zu machen`, finite: "NONE", note: "Kein finites Verb vorhanden." },
+          { type: "Hauptsatz", text: `hat ${n1} ${o1.acc} bemalt`, finite: "hat", note: "Perfekt-Klammer: ‚hat‘ … ‚bemalt‘." }
+        ],
+        rule: "Eine vorangestellte ‚statt … zu‘-Infinitivgruppe wird mit Komma abgetrennt."
+      }),
+      () => ({
+        structure: "Satzgefüge",
+        words: `${n1} hat den Plan entwickelt ${o1.acc} zu heiraten`.split(" "),
+        reqCommas: [4],
+        optCommas: [],
+        clauses: [
+          { type: "Hauptsatz", text: `${n1} hat den Plan entwickelt`, finite: "hat", note: "Finites Verb ‚hat‘." },
+          { type: "Infinitivgruppe", text: `${o1.acc} zu heiraten`, finite: "NONE", note: "Hängt vom Nomen ‚Plan‘ ab – kein finites Verb." }
+        ],
+        rule: "Bezieht sich eine Infinitivgruppe auf ein Nomen (‚Plan‘), ist das Komma obligatorisch."
+      }),
+      () => ({
+        structure: "Satzgefüge",
+        words: `${n1} hat sich darauf gefreut mit ${o1.dat} zu telefonieren`.split(" "),
+        reqCommas: [4],
+        optCommas: [],
+        clauses: [
+          { type: "Hauptsatz", text: `${n1} hat sich darauf gefreut`, finite: "hat", note: "Finites Verb ‚hat‘ mit Korrelat ‚darauf‘." },
+          { type: "Infinitivgruppe", text: `mit ${o1.dat} zu telefonieren`, finite: "NONE", note: "Infinitivgruppe ohne finites Verb." }
+        ],
+        rule: "Nach einem hinweisenden Bezugswort (‚darauf‘) ist das Komma obligatorisch."
+      })
+    ];
+    return templates[nextTemplateIndex(7, templates.length)]();
+  }
+
+  if (level === 8) {
+    const templates = [
+      () => ({
+        structure: "Satzgefüge",
+        words: `Den Pinguin der sich als Kartoffel verkleidet hat will ${n1} mit Käse bestechen um den Kühlschrank zu öffnen`.split(" "),
+        reqCommas: [1, 7, 12],
+        optCommas: [],
+        clauses: [
+          { type: "Relativsatz", text: `der sich als Kartoffel verkleidet hat`, finite: "hat", note: "Eingeschobener Relativsatz." },
+          { type: "Hauptsatz", text: `Den Pinguin will ${n1} mit Käse bestechen`, finite: "will", note: "Unterbrochener Hauptsatz." },
+          { type: "Infinitivgruppe", text: `um den Kühlschrank zu öffnen`, finite: "NONE", note: "Infinitivgruppe ohne finites Verb." }
+        ],
+        rule: "Relativsatz mit zwei Kommas (‚Pinguin,‘ und ‚hat,‘) sowie Pflichtkomma vor ‚um‘."
+      }),
+      () => ({
+        structure: "Satzgefüge",
+        words: `Obwohl ${n1} ${o1.acc} gekauft hat möchte ${n2} den Pinguin der im Kühlschrank wohnt besuchen um ihm eine Pizza zu schenken`.split(" "),
+        reqCommas: [5, 10, 14, 15],
+        optCommas: [],
+        clauses: [
+          { type: "Nebensatz", text: `Obwohl ${n1} ${o1.acc} gekauft hat`, finite: "hat", note: "Vorangestellter Nebensatz." },
+          { type: "Relativsatz", text: `der im Kühlschrank wohnt`, finite: "wohnt", note: "Eingeschobener Relativsatz." },
+          { type: "Hauptsatz", text: `möchte ${n2} den Pinguin besuchen`, finite: "möchte", note: "Unterbrochener Hauptsatz." },
+          { type: "Infinitivgruppe", text: `um ihm eine Pizza zu schenken`, finite: "NONE", note: "Infinitivgruppe ohne finites Verb." }
+        ],
+        rule: "Nach dem ‚Obwohl‘-Satz, um den Relativsatz herum und vor ‚um‘ stehen Pflichtkommas."
+      }),
+      () => ({
+        structure: "Satzgefüge",
+        words: `${n1} hat beschlossen den Brokkoli den ${n2} gestern geheiratet hat einzuladen obwohl ${n3} schon gekocht hat`.split(" "),
+        reqCommas: [2, 4, 9, 10],
+        optCommas: [],
+        clauses: [
+          { type: "Hauptsatz", text: `${n1} hat beschlossen`, finite: "hat", note: "Hauptsatz mit Perfekt-Klammer." },
+          { type: "Relativsatz", text: `den ${n2} gestern geheiratet hat`, finite: "hat", note: "In die Infinitivgruppe eingeschobener Relativsatz." },
+          { type: "Infinitivgruppe", text: `den Brokkoli einzuladen`, finite: "NONE", note: "Erweiterte Infinitivgruppe ohne finites Verb." },
+          { type: "Nebensatz", text: `obwohl ${n3} schon gekocht hat`, finite: "hat", note: "‚obwohl‘-Nebensatz am Ende." }
+        ],
+        rule: "Komma vor der Infinitivgruppe (Übungsregel), zwei Kommas um den Relativsatz und Komma vor ‚obwohl‘."
+      }),
+      () => ({
+        structure: "Satzreihe + Satzgefüge",
+        words: `${n1} sucht ${o1.acc} der laut schnarcht aber ${n2} behauptet dass niemand ein Tier gehört hat`.split(" "),
+        reqCommas: [3, 6, 9],
+        optCommas: [],
+        clauses: [
+          { type: "Hauptsatz", text: `${n1} sucht ${o1.acc}`, finite: "sucht", note: "Erster Hauptsatz." },
+          { type: "Relativsatz", text: `der laut schnarcht`, finite: "schnarcht", note: "Relativsatz vor ‚aber‘." },
+          { type: "Hauptsatz", text: `aber ${n2} behauptet`, finite: "behauptet", note: "Zweiter Hauptsatz." },
+          { type: "Nebensatz", text: `dass niemand ein Tier gehört hat`, finite: "hat", note: "‚dass‘-Nebensatz am Ende." }
+        ],
+        rule: "Mischung aus Satzreihe (‚aber‘) und Satzgefüge (Relativsatz + ‚dass‘-Satz)."
+      }),
+      () => ({
+        structure: "Satzgefüge",
+        words: `${n1} möchte ${n2} überreden die Hausaufgaben zu machen ohne dabei einzuschlafen`.split(" "),
+        reqCommas: [3, 7],
+        optCommas: [],
+        clauses: [
+          { type: "Hauptsatz", text: `${n1} möchte ${n2} überreden`, finite: "möchte", note: "Modalverb-Klammer." },
+          { type: "Infinitivgruppe", text: `die Hausaufgaben zu machen`, finite: "NONE", note: "Erste Infinitivgruppe." },
+          { type: "Infinitivgruppe", text: `ohne dabei einzuschlafen`, finite: "NONE", note: "Zweite Infinitivgruppe (‚ohne … zu‘)." }
+        ],
+        rule: "Zwei aufeinanderfolgende Infinitivgruppen werden jeweils durch Kommas abgegrenzt."
+      })
+    ];
+    return templates[nextTemplateIndex(8, templates.length)]();
+  }
+
+  // Stufe 9 – Grammatik-Legende: 5 völlig verschiedene lange Verschachtelungen
+  const templates9 = [
+    () => ({
+      structure: "Satzreihe + Satzgefüge",
+      words: `Nachdem ${n1} ${o1.acc} der im Flur stand gefunden hatte beschloss ${n2} den Plan den ${n3} entworfen hatte umzusetzen ohne dass ${n4} es merkte`.split(" "),
+      reqCommas: [2, 6, 8, 12, 16, 17],
+      optCommas: [],
+      clauses: [
+        { type: "Relativsatz", text: `der im Flur stand`, finite: "stand", note: "Eingeschoben in den ‚Nachdem‘-Satz." },
+        { type: "Nebensatz", text: `Nachdem ${n1} ${o1.acc} gefunden hatte`, finite: "hatte", note: "Vorangestellter Temporalsatz." },
+        { type: "Hauptsatz", text: `beschloss ${n2} den Plan`, finite: "beschloss", note: "Übergeordneter Hauptsatz." },
+        { type: "Relativsatz", text: `den ${n3} entworfen hatte`, finite: "hatte", note: "Bezieht sich auf ‚den Plan‘." },
+        { type: "Infinitivgruppe", text: `umzusetzen`, finite: "NONE", note: "Einfacher zu-Infinitiv nach dem Relativsatz." },
+        { type: "Nebensatz", text: `ohne dass ${n4} es merkte`, finite: "merkte", note: "‚ohne dass‘-Nebensatz." }
+      ],
+      rule: "Mehrfach verschachtelter Satz mit zwei Relativsätzen, ‚Nachdem‘-Satz, Infinitiv und ‚ohne dass‘-Satz."
+    }),
+    () => ({
+      structure: "Satzgefüge",
+      words: `Obwohl ${n1} versprochen hatte ${o1.acc} zu verstecken glaubt ${n2} dass ${n3} das Tier das laut quakt bereits entdeckt hat um es zu füttern`.split(" "),
+      reqCommas: [3, 7, 9, 13, 16, 19],
+      optCommas: [],
+      clauses: [
+        { type: "Nebensatz", text: `Obwohl ${n1} versprochen hatte`, finite: "hatte", note: "Unterbrochen durch die Infinitivgruppe." },
+        { type: "Infinitivgruppe", text: `${o1.acc} zu verstecken`, finite: "NONE", note: "Infinitivgruppe ohne finites Verb." },
+        { type: "Hauptsatz", text: `glaubt ${n2}`, finite: "glaubt", note: "Kurzer zentraler Hauptsatz." },
+        { type: "Nebensatz", text: `dass ${n3} das Tier bereits entdeckt hat`, finite: "hat", note: "Durch Relativsatz unterbrochener ‚dass‘-Satz." },
+        { type: "Relativsatz", text: `das laut quakt`, finite: "quakt", note: "Eingeschobener Relativsatz." },
+        { type: "Infinitivgruppe", text: `um es zu füttern`, finite: "NONE", note: "Finale Infinitivgruppe." }
+      ],
+      rule: "Jeder Nebensatz, Relativsatz und jede Infinitivgruppe muss sauber mit Kommas umschlossen werden."
+    }),
+    () => ({
+      structure: "Satzreihe + Satzgefüge",
+      words: `${n1} der eigentlich schlafen wollte öffnete die Tür weil ${n2} geklingelt hatte aber ${n3} war schon weggerannt um die Socke die wegflog zu fangen`.split(" "),
+      reqCommas: [0, 4, 7, 11, 16, 19, 21],
+      optCommas: [],
+      clauses: [
+        { type: "Relativsatz", text: `der eigentlich schlafen wollte`, finite: "wollte", note: "Relativsatz direkt hinter dem Subjekt." },
+        { type: "Hauptsatz", text: `${n1} öffnete die Tür`, finite: "öffnete", note: "Erster Hauptsatz." },
+        { type: "Nebensatz", text: `weil ${n2} geklingelt hatte`, finite: "hatte", note: "‚weil‘-Nebensatz." },
+        { type: "Hauptsatz", text: `aber ${n3} war schon weggerannt`, finite: "war", note: "Zweiter Hauptsatz nach ‚aber‘." },
+        { type: "Infinitivgruppe", text: `um die Socke zu fangen`, finite: "NONE", note: "Durch Relativsatz unterbrochene Infinitivgruppe." },
+        { type: "Relativsatz", text: `die wegflog`, finite: "wegflog", note: "Eingeschobener Relativsatz." }
+      ],
+      rule: "Verbindung aus Satzreihe (‚aber‘), zwei Relativsätzen, ‚weil‘-Satz und Infinitivgruppe."
+    }),
+    () => ({
+      structure: "Satzgefüge",
+      words: `Statt wie ${n1} vorgeschlagen hatte einfach abzuwarten hat ${n2} den Schlüssel den ${n3} bewacht hat geholt um das Zimmer aufzuschließen`.split(" "),
+      reqCommas: [0, 4, 6, 10, 14, 15],
+      optCommas: [],
+      clauses: [
+        { type: "Infinitivgruppe", text: `Statt einfach abzuwarten`, finite: "NONE", note: "Durch ‚wie‘-Satz unterbrochene Infinitivgruppe." },
+        { type: "Nebensatz", text: `wie ${n1} vorgeschlagen hatte`, finite: "hatte", note: "Eingeschobener ‚wie‘-Nebensatz." },
+        { type: "Hauptsatz", text: `hat ${n2} den Schlüssel geholt`, finite: "hat", note: "Perfekt-Klammer." },
+        { type: "Relativsatz", text: `den ${n3} bewacht hat`, finite: "hat", note: "Relativsatz zu ‚Schlüssel‘." },
+        { type: "Infinitivgruppe", text: `um das Zimmer aufzuschließen`, finite: "NONE", note: "Abschließende Infinitivgruppe." }
+      ],
+      rule: "Eingeschobener ‚wie‘-Satz in einer ‚Statt … zu‘-Gruppe, plus Relativsatz und ‚um … zu‘-Gruppe."
+    }),
+    () => ({
+      structure: "Satzgefüge",
+      words: `${n1} erzählte ${n2} dass ${n3} sich weigert ${o1.acc} zu tragen weil der Hut der so bunt glänzt jedem Angst einjagt`.split(" "),
+      reqCommas: [2, 6, 10, 13, 17],
+      optCommas: [],
+      clauses: [
+        { type: "Hauptsatz", text: `${n1} erzählte ${n2}`, finite: "erzählte", note: "Hauptsatz." },
+        { type: "Nebensatz", text: `dass ${n3} sich weigert`, finite: "weigert", note: "‚dass‘-Satz." },
+        { type: "Infinitivgruppe", text: `${o1.acc} zu tragen`, finite: "NONE", note: "Ohne finites Verb." },
+        { type: "Nebensatz", text: `weil der Hut jedem Angst einjagt`, finite: "einjagt", note: "Trennbares Verb im Nebensatz zusammengeschrieben." },
+        { type: "Relativsatz", text: `der so bunt glänzt`, finite: "glänzt", note: "In den ‚weil‘-Satz eingeschoben." }
+      ],
+      rule: "‚dass‘-Satz + Infinitivgruppe + ‚weil‘-Satz mit eingeschobenem Relativsatz."
+    })
+  ];
+  return templates9[nextTemplateIndex(9, templates9.length)]();
+}
+
+// App-State
+const state = {
+  level: 1,
+  score: 0,
+  round: 1,
+  streak: 0,
+  wrongInRow: 0,
+  wrongRecent: 0,
+  isDiagnostic: false,
+  diagErrors: [],
+  current: null,
+  stepIndex: 0,
+  selectedCommas: new Set(),
+  steps: [],
+  roundHadError: false,
+  firstTryOk: true
+};
+
+function updateTopbar(show) {
+  const bar = document.getElementById("topbar");
+  bar.classList.toggle("active", show);
+  if (!show) return;
+  const info = LEVEL_INFO[state.level];
+  document.getElementById("statLevel").textContent = state.isDiagnostic ? "🧪 Diagnosetest" : `${info.emoji} Stufe ${state.level}`;
+  document.getElementById("statScore").textContent = `Punkte: ${state.score}`;
+  document.getElementById("statRound").textContent = `Runde: ${state.round}`;
+  if (state.isDiagnostic) {
+    document.getElementById("progressText").textContent = "Einstufung auf Stufe 8";
+    document.getElementById("nextText").textContent = "1 Satz";
+    document.getElementById("progressFill").style.width = "100%";
+  } else if (info.req === Infinity) {
+    document.getElementById("progressText").textContent = `Serie: ${state.streak} (Endlos)`;
+    document.getElementById("nextText").textContent = "Max-Level";
+    document.getElementById("progressFill").style.width = "100%";
+  } else {
+    document.getElementById("progressText").textContent = `Serie: ${state.streak} / ${info.req}`;
+    document.getElementById("nextText").textContent = `→ Stufe ${state.level + 1}`;
+    document.getElementById("progressFill").style.width = `${Math.min(100, (state.streak / info.req) * 100)}%`;
+  }
+}
+
+function showStartScreen() {
+  state.isDiagnostic = false;
+  updateTopbar(false);
+  const app = document.getElementById("app");
+  let gridHtml = "";
+  for (let i = 1; i <= 9; i++) {
+    const info = LEVEL_INFO[i];
+    gridHtml += `
+      <button class="level-btn" onclick="startLevel(${i})">
+        <strong>${info.emoji} Stufe ${i} – ${info.name}</strong>
+        <span>${info.desc}</span>
+      </button>
+    `;
+  }
+  app.innerHTML = `
+    <h1>Willkommen zur verrückten Grammatik-Challenge! 🧠🍌</h1>
+    <p><strong>Auf welcher Schwierigkeitsstufe möchtest du deine Grammatik-Challenge beginnen?</strong></p>
+    <div class="level-grid">${gridHtml}</div>
+    <div class="action-row" style="margin-bottom: 14px;">
+      <button class="btn-accent" onclick="startDiagnostic()">🧪 Diagnosetest starten (1 Satz auf Stufe 8)</button>
+    </div>
+    <p class="note">Wenn du dir unsicher bist, beginne einfach auf Stufe 1 oder starte den Diagnosetest. Du kannst jederzeit die Stufe wechseln!</p>
+  `;
+}
+
+function startDiagnostic() {
+  state.isDiagnostic = true;
+  state.diagErrors = [];
+  state.level = 8;
+  state.roundHadError = false;
+  startNewSentence();
+}
+
+function startLevel(lvl) {
+  state.isDiagnostic = false;
+  state.level = lvl;
+  state.streak = 0;
+  state.wrongInRow = 0;
+  state.wrongRecent = 0;
+  state.roundHadError = false;
+  startNewSentence();
+}
+
+function startNewSentence() {
+  state.current = buildSentence(state.level);
+  state.selectedCommas = new Set();
+  state.stepIndex = 0;
+  state.firstTryOk = true;
+  state.roundHadError = false;
+  state.steps = [];
+
+  if (state.level <= 3) {
+    state.steps.push({ type: "structure" });
+    state.current.clauses.forEach((_, idx) => state.steps.push({ type: "verb", clauseIdx: idx }));
+  } else if (state.level === 4 || state.level === 5) {
+    state.steps.push({ type: "structure" });
+    state.steps.push({ type: "comma" });
+  } else {
+    state.steps.push({ type: "comma" });
+    state.current.clauses.forEach((_, idx) => state.steps.push({ type: "verb", clauseIdx: idx }));
+  }
+
+  updateTopbar(true);
+  renderStep();
+}
+
+function formatWithCommas(words, commaSet) {
+  return words.map((w, i) => {
+    const comma = commaSet.has(i) ? '<span class="comma-mark">,</span>' : "";
+    return `${w}${comma}`;
+  }).join(" ") + ".";
+}
+
+function renderStep(feedbackHtml = "") {
+  const app = document.getElementById("app");
+  const s = state.current;
+  const step = state.steps[state.stepIndex];
+  const ruleHint = (state.level >= 7 && step.type === "comma")
+    ? `<div class="note"><strong>Besondere Übungsregel:</strong> Setze hier sowohl obligatorische als auch zulässige Abgrenzungskommas bei Infinitivgruppen.</div>`
+    : "";
+
+  let html = `${ruleHint}${feedbackHtml}`;
+
+  if (step.type === "structure") {
+    const text = (state.level <= 3) ? formatWithCommas(s.words, new Set(s.reqCommas)) : (s.words.join(" ") + ".");
+    html += `
+      <h2>Satzbestimmung</h2>
+      <div class="sentence-box">${text}</div>
+      <p>Handelt es sich um eine <strong>Satzreihe</strong> oder ein <strong>Satzgefüge</strong>?</p>
+      <div class="action-row">
+        <button class="btn-primary" onclick="checkStructure('Satzreihe')">Satzreihe</button>
+        <button class="btn-primary" onclick="checkStructure('Satzgefüge')">Satzgefüge</button>
+      </div>
+    `;
+  } else if (step.type === "comma") {
+    const liveSentence = formatWithCommas(s.words, state.selectedCommas);
+    const wordButtons = s.words.map((w, i) => {
+      const cls = state.selectedCommas.has(i) ? "word-btn comma-selected" : "word-btn";
+      const countBefore = s.words.filter(x => x === w).length > 1 ? `<span class="pos-tag">${i + 1}</span>` : "";
+      return `<button class="${cls}" onclick="toggleComma(${i})">${w}${state.selectedCommas.has(i) ? "," : ""}${countBefore}</button>`;
+    }).join("");
+
+    html += `
+      <h2>Kommasetzung</h2>
+      <div class="sentence-box" id="liveSentence">${liveSentence}</div>
+      <p>Klicke auf jedes Wort, <strong>hinter</strong> dem ein Komma stehen soll:</p>
+      <div class="word-grid">${wordButtons}</div>
+      <div class="action-row">
+        <button onclick="clearCommas()">Kein Komma notwendig</button>
+        <button class="btn-ok" onclick="checkCommas()">Antwort prüfen</button>
+      </div>
+    `;
+  } else if (step.type === "verb") {
+    const clause = s.clauses[step.clauseIdx];
+    const cWords = clause.text.split(" ");
+    const wordButtons = cWords.map((w, i) => {
+      const pos = cWords.filter(x => x === w).length > 1 ? `<span class="pos-tag">${i + 1}</span>` : "";
+      return `<button class="word-btn" onclick="checkVerb('${w.replace(/'/g, "\\'")}', ${step.clauseIdx})">${w}${pos}</button>`;
+    }).join("");
+
+    html += `
+      <h2>Finites Verb (${step.clauseIdx + 1} / ${s.clauses.length})</h2>
+      <div class="sentence-box">${clause.text}</div>
+      <p>Welches Wort ist das <strong>finite (gebeugte) Verb</strong> in diesem Teilsatz?</p>
+      <div class="word-grid">${wordButtons}</div>
+      ${clause.type === "Infinitivgruppe" || state.level >= 7 ? `<div class="action-row"><button onclick="checkVerb('NONE', ${step.clauseIdx})">Kein finites Verb vorhanden</button></div>` : ""}
+    `;
+  }
+
+  app.innerHTML = html;
+}
+
+function toggleComma(idx) {
+  if (state.selectedCommas.has(idx)) state.selectedCommas.delete(idx);
+  else state.selectedCommas.add(idx);
+  renderStep();
+}
+
+function clearCommas() {
+  state.selectedCommas.clear();
+  checkCommas();
+}
+
+function registerError(area, tip) {
+  state.firstTryOk = false;
+  state.roundHadError = true;
+  state.streak = 0;
+  state.wrongInRow++;
+  state.wrongRecent++;
+  if (state.isDiagnostic && !state.diagErrors.includes(area)) {
+    state.diagErrors.push(area);
+  }
+  updateTopbar(true);
+  renderStep(`<div class="feedback err"><strong>Knapp daneben!</strong> ${tip}</div>`);
+}
+
+function advanceStep(msg) {
+  if (state.firstTryOk) state.score++;
+  state.wrongInRow = 0;
+  state.firstTryOk = true;
+  state.stepIndex++;
+  updateTopbar(true);
+  if (state.stepIndex >= state.steps.length) {
+    renderSummary(msg);
+  } else {
+    renderStep(`<div class="feedback ok">${pick(PRAISE)} ${msg || ""}</div>`);
+  }
+}
+
+function checkStructure(answer) {
+  const target = state.current.structure;
+  const isOk = target.includes(answer);
+  if (isOk) {
+    advanceStep(`Richtig erkannt: ${target}.`);
+  } else {
+    registerError("Satzstruktur", "Schau genau hin: Gibt es hier nur gleichrangige Hauptsätze oder auch untergeordnete Nebensätze (z. B. mit ‚weil‘, ‚obwohl‘, ‚dass‘)?");
+  }
+}
+
+function checkCommas() {
+  const req = new Set(state.current.reqCommas);
+  const opt = new Set(state.current.optCommas || []);
+  let missing = 0;
+  let extra = 0;
+  let correct = 0;
+
+  req.forEach(i => {
+    if (state.selectedCommas.has(i)) correct++;
+    else missing++;
+  });
+  state.selectedCommas.forEach(i => {
+    if (!req.has(i) && !opt.has(i)) extra++;
+  });
+
+  if (missing === 0 && extra === 0) {
+    advanceStep("Alle Kommas sitzen perfekt!");
+  } else {
+    let tip = `Du hast ${correct} Pflichtkomma(s) richtig.`;
+    if (missing > 0) tip += ` Es fehlen noch ${missing}.`;
+    if (extra > 0) tip += ` ${extra} Komma(s) sind zu viel.`;
+    registerError("Kommasetzung", tip);
+  }
+}
+
+function checkVerb(word, clauseIdx) {
+  const clause = state.current.clauses[clauseIdx];
+  if (word === clause.finite) {
+    advanceStep(clause.type === "Infinitivgruppe" ? "Genau, eine Infinitivgruppe hat kein finites Verb!" : `‚${word}‘ ist richtig.`);
+  } else {
+    const tip = clause.type === "Infinitivgruppe"
+      ? "Achtung: Das ist eine Infinitivgruppe mit ‚zu‘. Besitzt sie überhaupt ein gebeugtes Verb?"
+      : "Suche das Verb, das nach der Person (er/sie/es) gebeugt ist – nicht einen Infinitiv oder ein Partizip.";
+    registerError(clause.type === "Infinitivgruppe" ? "Infinitivgruppe" : "Finite Verben", tip);
+  }
+}
+
+function launchConfetti() {
+  const colors = ["#facc15", "#38bdf8", "#22c55e", "#f472b6", "#a78bfa"];
+  for (let i = 0; i < 40; i++) {
+    const el = document.createElement("div");
+    el.className = "confetti";
+    el.style.left = Math.random() * 100 + "vw";
+    el.style.background = pick(colors);
+    el.style.animationDelay = Math.random() * 0.4 + "s";
+    document.body.appendChild(el);
+    setTimeout(() => el.remove(), 2600);
+  }
+}
+
+function renderSummary(lastMsg) {
+  const app = document.getElementById("app");
+  const s = state.current;
+  const fullCorrect = formatWithCommas(s.words, new Set(s.reqCommas));
+
+  let clausesHtml = "";
+  if (s.clauses) {
+    clausesHtml = `<ul class="clause-list">` + s.clauses.map(c => {
+      const verbInfo = c.finite === "NONE" ? "kein finites Verb" : `finites Verb: <strong>${c.finite}</strong>`;
+      return `<li><strong>${c.type}:</strong> „${c.text}“ (${verbInfo}) – ${c.note}</li>`;
+    }).join("") + `</ul>`;
+  }
+
+  if (state.isDiagnostic) {
+    let recLevel = 8;
+    if (state.diagErrors.includes("Finite Verben")) recLevel = 2;
+    else if (state.diagErrors.includes("Kommasetzung")) recLevel = 5;
+    else if (state.diagErrors.includes("Infinitivgruppe")) recLevel = 7;
+    else if (state.diagErrors.length > 0) recLevel = 6;
+    const summaryText = state.diagErrors.length === 0
+      ? "Stark! Du hast den Diagnosetest auf Stufe 8 fehlerfrei gemeistert. Du kannst direkt auf Stufe 8 oder 9 starten!"
+      : `Folgende Bereiche solltest du noch üben: <strong>${state.diagErrors.join(", ")}</strong>. Ich empfehle dir den Einstieg auf <strong>Stufe ${recLevel} (${LEVEL_INFO[recLevel].name})</strong>.`;
+
+    app.innerHTML = `
+      <h2>🧪 Auswertung deines Diagnosetests</h2>
+      <div class="feedback info">${summaryText}</div>
+      <div class="sentence-box">${fullCorrect}</div>
+      ${clausesHtml}
+      <p><strong>Regel:</strong> ${s.rule}</p>
+      <div class="action-row">
+        <button class="btn-primary" onclick="startLevel(${recLevel})">Auf Stufe ${recLevel} starten</button>
+        <button onclick="startLevel(9)">Direkt zu Stufe 9</button>
+        <button onclick="showStartScreen()">Alle Stufen anzeigen</button>
+      </div>
+    `;
+    return;
+  }
+
+  let levelUpMsg = "";
+  if (!state.roundHadError) {
+    state.streak++;
+    state.wrongRecent = 0;
+    const req = LEVEL_INFO[state.level].req;
+    if (state.level < 9 && state.streak >= req) {
+      state.level++;
+      state.streak = 0;
+      launchConfetti();
+      levelUpMsg = `<div class="feedback ok"><strong>LEVEL UP! 🎉</strong> Willkommen auf Stufe ${state.level} – ${LEVEL_INFO[state.level].name}!</div>`;
+    }
+  }
+
+  let adaptHtml = "";
+  if (state.level > 1 && state.wrongRecent >= 5) {
+    const lower = Math.max(1, state.level - 1);
+    adaptHtml = `
+      <div class="feedback warn">
+        <strong>Kleiner Trainer-Tipp:</strong> Diese Stufe ist ganz schön knifflig! Möchtest du kurz auf Stufe ${lower} (${LEVEL_INFO[lower].name}) trainieren? Deine Punkte bleiben erhalten.
+        <div class="action-row">
+          <button onclick="startLevel(${lower})">Auf Stufe ${lower} wechseln</button>
+          <button onclick="state.wrongRecent=0; nextRound()">Auf Stufe ${state.level} bleiben</button>
+        </div>
+      </div>
+    `;
+  }
+
+  updateTopbar(true);
+  app.innerHTML = `
+    ${levelUpMsg}
+    <h2>Auflösung – Runde ${state.round}</h2>
+    <div class="sentence-box">${fullCorrect}</div>
+    ${clausesHtml}
+    <p><strong>Kommaregel:</strong> ${s.rule}</p>
+    ${adaptHtml}
+    <div class="action-row">
+      <button class="btn-primary" onclick="nextRound()">Nächste Aufgabe ➡️</button>
+      <button onclick="showStartScreen()">Stufe wechseln</button>
+    </div>
+  `;
+}
+
+function nextRound() {
+  state.round++;
+  startNewSentence();
+}
+
+showStartScreen();
+</script>
+</body>
+</html>
